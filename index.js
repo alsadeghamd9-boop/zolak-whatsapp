@@ -75,11 +75,14 @@ async function start() {
   sock.ev.on("creds.update", saveCreds);
 
   if (!sock.authState.creds.registered) {
-    setTimeout(async () => {
+    let attempts = 0;
+    const askCode = async () => {
+      if (sock.authState.creds.registered || attempts >= 10) return;
+      attempts++;
       try {
         const code = await sock.requestPairingCode(config.phone);
-        const pretty = String(code).match(/.{1,4}/g)?.join("-") || code;
-        console.log("\n================ PAIRING CODE ================");
+        const pretty = String(code).match(/.{1,2}/g)?.join("-") || code;
+        console.log("\n================ PAIRING CODE #" + attempts + " (" + new Date().toISOString() + ") ================");
         console.log("PHONE:", "+" + config.phone);
         console.log("CODE :", pretty);
         console.log("WhatsApp > Linked devices > Link a device > Link with phone number");
@@ -87,7 +90,9 @@ async function start() {
       } catch (e) {
         console.error("pairing code error:", e.message);
       }
-    }, 4000);
+      if (!sock.authState.creds.registered && attempts < 10) setTimeout(askCode, 45000);
+    };
+    setTimeout(askCode, 3000);
   }
 
   sock.ev.on("connection.update", async (update) => {
