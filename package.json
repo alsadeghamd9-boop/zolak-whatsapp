@@ -1,0 +1,14 @@
+{
+  "name": "zolak-whatsapp",
+  "version": "1.0.0",
+  "description": "Zolak WhatsApp auto-reply bot (linked device)",
+  "main": "index.js",
+  "type": "module",
+  "scripts": { "start": "node index.js" },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.18",
+    "@hapi/boom": "^10.0.1",
+    "pino": "^9.6.0"
+  },
+  "engines": { "node": ">=20" }
+}

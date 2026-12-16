@@ -1,0 +1,9 @@
+{
+  "phone": "249124492794",
+  "admin": "249923145635",
+  "uid": "wa:+249124492794",
+  "apiUrl": "https://zolak-api.vercel.app/api/chat",
+  "allowlist": ["249923145635", "249124492794"],
+  "paused": false,
+  "maxHistory": 14
+}
