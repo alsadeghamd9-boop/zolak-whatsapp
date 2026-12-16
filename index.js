@@ -120,12 +120,22 @@ async function start() {
       try {
         if (!msg.message || msg.key.fromMe) continue;
         const jid = jidNormalizedUser(msg.key.remoteJid || "");
-        if (!jid.endsWith("@s.whatsapp.net")) continue;
-        const sender = jid.split("@")[0];
+        if (!jid.endsWith("@s.whatsapp.net") && !jid.endsWith("@lid")) continue;
+        const alt = msg.key.senderPn || msg.key.remoteJidAlt || "";
+        let sender = "";
+        if (alt.endsWith("@s.whatsapp.net")) sender = alt.split("@")[0];
+        if (!sender && jid.endsWith("@s.whatsapp.net")) sender = jid.split("@")[0];
+        if (!sender) {
+          try {
+            const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(jid);
+            if (pn && String(pn).includes("@s.whatsapp.net")) sender = String(pn).split("@")[0];
+          } catch {}
+        }
         const text = textOf(msg);
         if (!text) continue;
+        console.log("incoming from", jid, "pn:", sender || "unknown", "text:", text.slice(0, 40));
 
-        if (sender === config.admin) {
+        if (sender && sender === config.admin) {
           if (text === "/pause") {
             config.paused = true; saveConfig();
             await sock.sendMessage(jid, { text: "تم إيقاف الردود التلقائية." });
@@ -143,7 +153,7 @@ async function start() {
         }
 
         if (config.paused) continue;
-        if (!config.allowlist.includes(sender)) continue;
+        if (sender && !config.allowlist.includes(sender)) continue;
 
         await sock.sendPresenceUpdate("composing", jid).catch(() => {});
         const reply = cleanForSpeech(await askZolak(jid, text));
